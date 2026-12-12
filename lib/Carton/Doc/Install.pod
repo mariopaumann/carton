@@ -5,6 +5,7 @@ Carton::Doc::Install - Install the dependencies
 =head1 SYNOPSIS
 
   carton install [--deployment] [--cached] [--path=PATH] [--without develop]
+                [--configure-timeout=SECONDS] [--build-timeout=SECONDS]
 
 =head1 DESCRIPTION
 
@@ -91,5 +92,22 @@ to exclude, in the comma separated list.
 
 B<NOTE>: C<--without> for the initial installation (without
 cpanfile.snapshot) is not supported at this moment.
+
+=item --configure-timeout, --build-timeout
+
+Override the time limit (in seconds) for the configure
+(C<Makefile.PL>/C<Build.PL>) and build steps of each distribution.
+The defaults are those of cpanm: 60 seconds for configure and 3600
+seconds for build. A value of C<0> disables the time limit.
+
+Some distributions, for example L<IO::Tty> or
+L<Memcached::libmemcached>, compile C code during configure and can
+exceed the default limit on slower machines.
+
+  carton install --configure-timeout 900
+
+The defaults can also be set with the C<PERL_CARTON_CONFIGURE_TIMEOUT>
+and C<PERL_CARTON_BUILD_TIMEOUT> environment variables, which also
+apply to C<carton update>. Command line options take precedence.
 
 =back

@@ -6,6 +6,8 @@ use Class::Tiny {
     cascade => sub { 1 },
     without => sub { [] },
     cpanfile => undef,
+    configure_timeout => sub { $ENV{PERL_CARTON_CONFIGURE_TIMEOUT} },
+    build_timeout     => sub { $ENV{PERL_CARTON_BUILD_TIMEOUT} },
 };
 
 sub effective_mirrors {
@@ -108,6 +110,22 @@ sub update {
     ) or die "Updating modules failed\n";
 }
 
+sub timeout_options {
+    my $self = shift;
+
+    my @options;
+    for my $phase (qw( configure build )) {
+        my $method  = "${phase}_timeout";
+        my $timeout = $self->$method;
+        next unless defined $timeout && length $timeout;
+        $timeout =~ /^\d+$/
+          or die "Invalid $phase timeout '$timeout': must be a non-negative integer (seconds)\n";
+        push @options, "--$phase-timeout", $timeout;
+    }
+
+    return @options;
+}
+
 sub run_install {
     my($self, @args) = @_;
 
@@ -115,7 +133,7 @@ sub run_install {
     local $ENV{PERL_CPANM_OPT};
 
     my $cli = Menlo::CLI::Compat->new;
-    $cli->parse_options("--quiet", "--notest", @args);
+    $cli->parse_options("--quiet", "--notest", $self->timeout_options, @args);
     $cli->run;
 
     !$cli->status;

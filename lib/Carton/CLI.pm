@@ -179,6 +179,8 @@ sub cmd_install {
         "without=s"   => sub { push @without, split /,/, $_[1] },
         "deployment!" => \my $deployment,
         "cached!"     => \my $cached,
+        "configure-timeout=i" => \my $configure_timeout,
+        "build-timeout=i"     => \my $build_timeout,
     );
 
     my $env = Carton::Environment->build($cpanfile_path, $install_path);
@@ -193,6 +195,8 @@ sub cmd_install {
         mirror  => $self->mirror,
         without => \@without,
         cpanfile => $env->cpanfile,
+        (defined $configure_timeout ? (configure_timeout => $configure_timeout) : ()),
+        (defined $build_timeout     ? (build_timeout     => $build_timeout)     : ()),
     );
 
     # TODO: --without with no .lock won't fetch the groups, resulting in insufficient requirements
